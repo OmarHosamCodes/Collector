@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "Collector Header Grabber",
+  "description": "Capture request headers/cookies for Instagram, TikTok, YouTube, and Facebook.",
+  "version": "1.0.0",
+  "permissions": ["storage", "webRequest"],
+  "host_permissions": [
+    "*://*.instagram.com/*",
+    "*://*.instagr.am/*",
+    "*://*.tiktok.com/*",
+    "*://*.facebook.com/*",
+    "*://*.fbcdn.net/*",
+    "*://*.youtube.com/*",
+    "*://youtu.be/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Collector Header Grabber",
+    "default_popup": "popup.html"
+  }
+}

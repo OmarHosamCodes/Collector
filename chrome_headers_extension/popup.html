@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Collector Header Grabber</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Header Grabber</h1>
+        <button id="refresh">Refresh</button>
+      </header>
+
+      <section id="cards"></section>
+
+      <footer>
+        <button id="copy-all">Copy All JSON</button>
+        <button id="clear-all" class="danger">Clear</button>
+      </footer>
+    </main>
+
+    <template id="card-template">
+      <article class="card">
+        <h2></h2>
+        <p class="meta">No capture yet</p>
+
+        <label>Cookie</label>
+        <textarea class="cookie" readonly></textarea>
+        <div class="actions">
+          <button class="copy-cookie">Copy Cookie</button>
+        </div>
+
+        <label>Headers JSON</label>
+        <textarea class="headers" readonly></textarea>
+        <div class="actions">
+          <button class="copy-headers">Copy Headers</button>
+        </div>
+      </article>
+    </template>
+
+    <script src="popup.js"></script>
+  </body>
+</html>

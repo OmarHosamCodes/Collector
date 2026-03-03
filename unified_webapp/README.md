@@ -23,3 +23,4 @@ Open `http://127.0.0.1:8000`.
 
 - Instagram scraping stores a session cookie in `state/instagram_cookie.json`.
 - Instagram and TikTok endpoints may fail intermittently because these platforms frequently change anti-bot protections.
+- A Chrome extension is available at `../chrome_headers_extension` to capture platform headers/cookies for Instagram, TikTok, YouTube, and Facebook.
