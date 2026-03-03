@@ -38,39 +38,6 @@ function withLoading(form, task) {
   };
 }
 
-const facebookForm = document.getElementById("facebook-form");
-const facebookOutput = document.getElementById("facebook-output");
-facebookForm.addEventListener(
-  "submit",
-  withLoading(facebookForm, async () => {
-    const formData = new FormData(facebookForm);
-    const payload = {
-      page_name: formData.get("page_name"),
-      pages: Number(formData.get("pages") || 3),
-      include_comments: Boolean(formData.get("include_comments")),
-    };
-
-    try {
-      setOutput(facebookOutput, "Running Facebook scraper...");
-      const data = await postJSON("/api/facebook/posts", payload);
-      const summary = {
-        total_posts: data.count,
-        posts_preview: (data.posts || []).slice(0, 6).map((post) => ({
-          post_id: post.post_id,
-          time: post.time,
-          likes: post.likes,
-          comments: post.comments,
-          text: (post.text || "").slice(0, 220),
-          comments_preview: post.comments_preview,
-        })),
-      };
-      setOutput(facebookOutput, summary);
-    } catch (error) {
-      setOutput(facebookOutput, error.message, true);
-    }
-  })
-);
-
 const instagramForm = document.getElementById("instagram-form");
 const instagramOutput = document.getElementById("instagram-output");
 instagramForm.addEventListener(
@@ -98,7 +65,7 @@ instagramForm.addEventListener(
     } catch (error) {
       setOutput(instagramOutput, error.message, true);
     }
-  })
+  }),
 );
 
 const tiktokForm = document.getElementById("tiktok-form");
@@ -123,59 +90,30 @@ tiktokForm.addEventListener(
     } catch (error) {
       setOutput(tiktokOutput, error.message, true);
     }
-  })
+  }),
 );
 
 const youtubeOutput = document.getElementById("youtube-output");
-
-const youtubeSentimentForm = document.getElementById("youtube-sentiment-form");
-youtubeSentimentForm.addEventListener(
+const youtubeForm = document.getElementById("youtube-form");
+youtubeForm.addEventListener(
   "submit",
-  withLoading(youtubeSentimentForm, async () => {
-    const formData = new FormData(youtubeSentimentForm);
+  withLoading(youtubeForm, async () => {
+    const formData = new FormData(youtubeForm);
     const payload = {
       video_url: formData.get("video_url"),
       max_comments: Number(formData.get("max_comments") || 300),
     };
 
     try {
-      setOutput(youtubeOutput, "Running YouTube sentiment analysis (first run may download model)...");
-      const data = await postJSON("/api/youtube/sentiment", payload);
+      setOutput(youtubeOutput, "Running YouTube scraper...");
+      const data = await postJSON("/api/youtube/comments", payload);
       const summary = {
-        total_comments: data.total_comments,
-        categories: data.categories,
-        counts: data.counts,
-        comments_preview: (data.comments_with_emotions || []).slice(0, 20),
+        total_comments: data.count,
+        comments_preview: (data.comments || []).slice(0, 30),
       };
       setOutput(youtubeOutput, summary);
     } catch (error) {
       setOutput(youtubeOutput, error.message, true);
     }
-  })
-);
-
-const youtubeHateForm = document.getElementById("youtube-hate-form");
-youtubeHateForm.addEventListener(
-  "submit",
-  withLoading(youtubeHateForm, async () => {
-    const formData = new FormData(youtubeHateForm);
-    const payload = {
-      video_url: formData.get("video_url"),
-      max_comments: Number(formData.get("max_comments") || 300),
-    };
-
-    try {
-      setOutput(youtubeOutput, "Running YouTube hate-speech analysis (first run may download model)...");
-      const data = await postJSON("/api/youtube/hate-speech", payload);
-      const summary = {
-        total_comments: data.total_comments,
-        categories: data.categories,
-        counts: data.counts,
-        top_abusive_comments: (data.sorted_comments || []).slice(0, 20),
-      };
-      setOutput(youtubeOutput, summary);
-    } catch (error) {
-      setOutput(youtubeOutput, error.message, true);
-    }
-  })
+  }),
 );
