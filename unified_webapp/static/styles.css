@@ -340,3 +340,240 @@ button.ghost:hover {
     max-height: 260px;
   }
 }
+
+.top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.quick-link {
+  color: var(--ink-main);
+  text-decoration: none;
+  font-size: 0.78rem;
+  font-weight: 600;
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  padding: 0.3rem 0.56rem;
+  background: rgba(10, 13, 20, 0.8);
+}
+
+.quick-link:hover {
+  border-color: var(--line-strong);
+}
+
+.creator-page {
+  min-height: 100vh;
+}
+
+.layout-wide {
+  width: min(1320px, 100% - 2rem);
+  margin: 1.2rem auto 2rem;
+  display: grid;
+  gap: 1rem;
+}
+
+.workspace-head {
+  padding: 1rem;
+}
+
+.workspace-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(0, 1.25fr) minmax(320px, 0.75fr);
+}
+
+.workspace-controls {
+  margin-top: 0.9rem;
+  display: grid;
+  gap: 0.55rem;
+  grid-template-columns: minmax(220px, 1.4fr) minmax(180px, 0.7fr) auto auto;
+  align-items: end;
+}
+
+.workspace-controls label {
+  display: grid;
+  gap: 0.24rem;
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
+
+.workspace-controls input,
+.workspace-controls select {
+  width: 100%;
+  border: 1px solid var(--line-soft);
+  border-radius: 9px;
+  padding: 0.56rem 0.62rem;
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--ink-main);
+  background: var(--bg-input);
+}
+
+.workspace-controls input:focus-visible,
+.workspace-controls select:focus-visible {
+  outline: none;
+  border-color: rgba(242, 163, 94, 0.8);
+  box-shadow: 0 0 0 3px rgba(242, 163, 94, 0.2);
+}
+
+.check-line {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.55rem;
+}
+
+.workspace-stats {
+  margin-top: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  color: var(--ink-muted);
+  font-size: 0.85rem;
+}
+
+.workspace-stats p {
+  margin: 0;
+}
+
+.table-panel,
+.tools-panel {
+  padding: 0.9rem;
+}
+
+.table-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.46rem;
+  margin-bottom: 0.7rem;
+}
+
+.table-wrap {
+  border: 1px solid var(--line-soft);
+  border-radius: 10px;
+  overflow: auto;
+  max-height: 62vh;
+  background: rgba(5, 8, 12, 0.92);
+}
+
+.comments-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.78rem;
+}
+
+.comments-table th,
+.comments-table td {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  text-align: left;
+  padding: 0.55rem;
+  vertical-align: top;
+}
+
+.comments-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: rgba(11, 15, 22, 0.97);
+  color: var(--ink-muted);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.comments-table tr.is-selected {
+  background: rgba(95, 203, 173, 0.11);
+}
+
+.chip.mini {
+  display: inline-block;
+  padding: 0.16rem 0.46rem;
+  font-size: 0.64rem;
+}
+
+.chip.mini.source-instagram {
+  color: #ffd2e7;
+  background: rgba(244, 109, 178, 0.18);
+}
+
+.chip.mini.source-tiktok {
+  color: #b5f6f2;
+  background: rgba(67, 205, 189, 0.18);
+}
+
+.chip.mini.source-youtube {
+  color: #ffb7b7;
+  background: rgba(255, 89, 89, 0.18);
+}
+
+.chip.mini.source-facebook {
+  color: #c8daff;
+  background: rgba(111, 152, 255, 0.2);
+}
+
+.muted-note {
+  margin: 0.7rem 0 0;
+  color: var(--ink-muted);
+  font-size: 0.8rem;
+}
+
+.tools-panel h2 {
+  margin-top: 0;
+  margin-bottom: 0.7rem;
+  font-family: var(--display);
+  font-size: 1.44rem;
+  font-weight: 400;
+}
+
+.creator-block {
+  margin-top: 0.65rem;
+}
+
+.creator-block h3 {
+  margin: 0 0 0.36rem;
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.output.compact {
+  min-height: 120px;
+  max-height: 260px;
+  font-size: 0.72rem;
+}
+
+.mono-list {
+  margin: 0;
+  color: #baf0ce;
+  font-family: var(--mono);
+  font-size: 0.76rem;
+  line-height: 1.45;
+}
+
+@media (max-width: 1120px) {
+  .workspace-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .workspace-controls {
+    grid-template-columns: 1fr;
+  }
+
+  .check-line {
+    margin-bottom: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .layout-wide {
+    width: min(1320px, 100% - 1rem);
+    margin-top: 0.75rem;
+  }
+
+  .workspace-stats {
+    gap: 0.5rem;
+  }
+}

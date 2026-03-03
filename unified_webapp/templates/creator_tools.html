@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Collector Creator Tools</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body class="creator-page">
+    <div class="atmosphere" aria-hidden="true"></div>
+    <div class="noise" aria-hidden="true"></div>
+
+    <main class="workspace layout-wide">
+      <section class="panel workspace-head reveal" style="--delay: 40ms">
+        <div class="top-row">
+          <p class="eyebrow">Collector Suite</p>
+          <a href="/" class="quick-link">Back to Scrapers</a>
+        </div>
+        <h1>Creator Tools Workspace</h1>
+        <p class="lede">
+          Search and select comments from recent runs, export selected rows to CSV,
+          and generate creator insights from your selection.
+        </p>
+
+        <div class="workspace-controls">
+          <label>
+            Search comments
+            <input id="search-input" placeholder="Search by text, author, or source" />
+          </label>
+          <label>
+            Source
+            <select id="source-filter">
+              <option value="all">All sources</option>
+            </select>
+          </label>
+          <label class="check-line">
+            <input type="checkbox" id="only-selected" />
+            Show only selected
+          </label>
+          <button type="button" class="ghost" id="refresh-data">Refresh data</button>
+        </div>
+
+        <div class="workspace-stats" aria-live="polite">
+          <p>Total: <strong id="total-count">0</strong></p>
+          <p>Visible: <strong id="visible-count">0</strong></p>
+          <p>Selected: <strong id="selected-count">0</strong></p>
+        </div>
+      </section>
+
+      <section class="workspace-grid">
+        <article class="panel table-panel reveal" style="--delay: 110ms">
+          <div class="table-actions">
+            <button type="button" id="select-visible" class="ghost">Select visible</button>
+            <button type="button" id="clear-selection" class="ghost">Clear selection</button>
+            <button type="button" id="copy-selected" class="ghost">Copy selected text</button>
+            <button type="button" id="export-csv">Export selected CSV</button>
+          </div>
+
+          <div class="table-wrap">
+            <table class="comments-table">
+              <thead>
+                <tr>
+                  <th scope="col">Pick</th>
+                  <th scope="col">Source</th>
+                  <th scope="col">Author</th>
+                  <th scope="col">Comment</th>
+                  <th scope="col">Collected</th>
+                </tr>
+              </thead>
+              <tbody id="comments-body"></tbody>
+            </table>
+          </div>
+          <p id="table-empty" class="muted-note">No comments found yet. Run a scraper first.</p>
+        </article>
+
+        <article class="panel tools-panel reveal" style="--delay: 170ms">
+          <h2>Creator Insights</h2>
+
+          <section class="creator-block">
+            <h3>Top Keywords</h3>
+            <p id="keyword-list" class="mono-list">Select comments to generate keyword trends.</p>
+          </section>
+
+          <section class="creator-block">
+            <h3>Question Bank</h3>
+            <pre id="question-bank" class="output compact"></pre>
+          </section>
+
+          <section class="creator-block">
+            <h3>Hook Drafts</h3>
+            <pre id="hook-drafts" class="output compact"></pre>
+          </section>
+        </article>
+      </section>
+    </main>
+
+    <script src="/static/creator_tools.js"></script>
+  </body>
+</html>

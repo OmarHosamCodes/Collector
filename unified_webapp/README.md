@@ -19,6 +19,11 @@ python app.py
 
 Open `http://127.0.0.1:8000`.
 
+## UI Routes
+
+- `/` scraper command deck
+- `/creator-tools` comment selection, search, creator insights, CSV export
+
 ## API Endpoints
 
 - `GET /api/health`
@@ -42,5 +47,10 @@ The app may create local runtime folders:
 
 - `state/` (cookie/session state)
 - `exports/` (saved output)
+
+The browser stores recent comment runs in local storage for Creator Tools:
+
+- `collector_comment_batches_v1` (up to 30 recent runs)
+- `collector_comment_selection_v1` (selected comment IDs)
 
 These paths are git-ignored.

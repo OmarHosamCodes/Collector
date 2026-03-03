@@ -1,4 +1,5 @@
 const pretty = (value) => JSON.stringify(value, null, 2);
+const COMMENT_BATCHES_KEY = "collector_comment_batches_v1";
 
 async function postJSON(url, payload) {
   const response = await fetch(url, {
@@ -31,11 +32,70 @@ function toNumber(value, fallback) {
   return Number.isFinite(parsed) ? parsed : fallback;
 }
 
+function getCommentBatches() {
+  try {
+    const raw = localStorage.getItem(COMMENT_BATCHES_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveCommentBatches(batches) {
+  localStorage.setItem(COMMENT_BATCHES_KEY, JSON.stringify(batches));
+}
+
+function createCommentId(comment, index) {
+  return String(
+    comment.comment_id ||
+      comment.cid ||
+      comment.id ||
+      `${Date.now()}-${Math.random().toString(36).slice(2)}-${index}`,
+  );
+}
+
+function normalizeComment(source, comment, index) {
+  const text = String(comment.text || comment.comment || "").trim();
+  if (!text) return null;
+
+  return {
+    id: createCommentId(comment, index),
+    source,
+    text,
+    author: String(comment.username || comment.author || comment.author_nickname || "").trim(),
+    created_at: String(comment.created_at_iso || comment.created_at || comment.create_time || comment.time || "").trim(),
+    raw: comment,
+  };
+}
+
+function persistRunComments(source, data) {
+  const rawComments = Array.isArray(data.comments) ? data.comments : [];
+  const comments = rawComments
+    .map((comment, index) => normalizeComment(source, comment, index))
+    .filter(Boolean);
+
+  if (!comments.length) return;
+
+  const run = {
+    run_id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    source,
+    collected_at: new Date().toISOString(),
+    count: comments.length,
+    comments,
+  };
+
+  const batches = getCommentBatches();
+  const updated = [run, ...batches].slice(0, 30);
+  saveCommentBatches(updated);
+}
+
 const FORM_CONFIG = [
   {
     formId: "instagram-form",
     outputId: "instagram-output",
     statusId: "instagram-status",
+    source: "instagram",
     endpoint: "/api/instagram/comments",
     startMessage: "Running Instagram scraper...",
     buildPayload: (formData) => ({
@@ -57,6 +117,7 @@ const FORM_CONFIG = [
     formId: "tiktok-form",
     outputId: "tiktok-output",
     statusId: "tiktok-status",
+    source: "tiktok",
     endpoint: "/api/tiktok/comments",
     startMessage: "Running TikTok scraper...",
     buildPayload: (formData) => ({
@@ -73,6 +134,7 @@ const FORM_CONFIG = [
     formId: "youtube-form",
     outputId: "youtube-output",
     statusId: "youtube-status",
+    source: "youtube",
     endpoint: "/api/youtube/comments",
     startMessage: "Running YouTube scraper...",
     buildPayload: (formData) => ({
@@ -89,6 +151,7 @@ const FORM_CONFIG = [
     formId: "facebook-form",
     outputId: "facebook-output",
     statusId: "facebook-status",
+    source: "facebook",
     endpoint: "/api/facebook/comments",
     startMessage: "Running Facebook scraper...",
     buildPayload: (formData) => ({
@@ -128,6 +191,7 @@ function bindForm(config) {
       setOutput(output, config.startMessage);
       const data = await postJSON(config.endpoint, payload);
       setOutput(output, config.buildSummary(data));
+      persistRunComments(config.source, data);
 
       const elapsed = ((performance.now() - startedAt) / 1000).toFixed(2);
       setStatus(status, `Done in ${elapsed}s`);

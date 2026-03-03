@@ -23,6 +23,11 @@ def home():
     return render_template("index.html")
 
 
+@app.get("/creator-tools")
+def creator_tools():
+    return render_template("creator_tools.html")
+
+
 @app.get("/api/health")
 def health():
     return jsonify({"ok": True, "service": "collector-comment-scraper-webapp"})
