@@ -77,6 +77,7 @@ tiktokForm.addEventListener(
     const payload = {
       post_url: formData.get("post_url"),
       max_comments: Number(formData.get("max_comments") || 200),
+      cookie: formData.get("cookie") || null,
     };
 
     try {
@@ -127,6 +128,9 @@ facebookForm.addEventListener(
     const payload = {
       post_url: formData.get("post_url"),
       max_comments: Number(formData.get("max_comments") || 200),
+      cookie: formData.get("cookie") || null,
+      email: formData.get("email") || null,
+      password: formData.get("password") || null,
     };
 
     try {

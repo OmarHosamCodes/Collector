@@ -17,6 +17,20 @@ class FacebookScrapeError(RuntimeError):
     pass
 
 
+def _parse_cookie_header(cookie_header: str) -> dict[str, str]:
+    cookies: dict[str, str] = {}
+    for chunk in cookie_header.split(";"):
+        part = chunk.strip()
+        if not part or "=" not in part:
+            continue
+        key, value = part.split("=", 1)
+        key = key.strip()
+        value = value.strip()
+        if key:
+            cookies[key] = value
+    return cookies
+
+
 def _coerce_comment(
     raw: dict[str, Any], parent_id: str | None = None
 ) -> dict[str, Any]:
@@ -35,6 +49,9 @@ def _coerce_comment(
 def scrape_facebook_comments(
     post_url: str,
     max_comments: int = 200,
+    cookie: str | None = None,
+    email: str | None = None,
+    password: str | None = None,
 ) -> list[dict[str, Any]]:
     if get_posts is None:
         raise FacebookScrapeError(
@@ -45,10 +62,19 @@ def scrape_facebook_comments(
 
     normalized_url = canonical_facebook_url(post_url)
     max_comments = max(1, int(max_comments))
+    cookie_dict = _parse_cookie_header(cookie) if cookie else None
+    credentials = None
+    if email and password:
+        credentials = (email, password)
+
+    if cookie_dict and credentials:
+        raise FacebookScrapeError("Provide either cookie or email/password, not both.")
 
     try:
         posts = get_posts(
             post_urls=[normalized_url],
+            cookies=cookie_dict,
+            credentials=credentials,
             options={
                 "comments": max_comments,
                 "allow_extra_requests": False,
@@ -65,7 +91,8 @@ def scrape_facebook_comments(
     raw_comments = first_post.get("comments_full") or first_post.get("comments") or []
     if not raw_comments:
         raise FacebookScrapeError(
-            "No comments were extracted. This post may require login or restricted visibility."
+            "No comments were extracted. This post likely requires authentication. "
+            "Try providing Facebook cookies (must include c_user and xs) or email/password."
         )
 
     comments: list[dict[str, Any]] = []

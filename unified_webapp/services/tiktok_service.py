@@ -37,14 +37,17 @@ def _extract_text(comment_payload: dict[str, Any]) -> str:
     return text.strip() if isinstance(text, str) else ""
 
 
-def _coerce_comment(item: dict[str, Any], parent_comment_id: str | None = None) -> dict[str, Any]:
+def _coerce_comment(
+    item: dict[str, Any], parent_comment_id: str | None = None
+) -> dict[str, Any]:
     return {
         "text": _extract_text(item),
         "comment_id": item.get("cid") or item.get("id"),
         "parent_comment_id": parent_comment_id,
         "is_reply": parent_comment_id is not None,
         "create_time": item.get("create_time"),
-        "author_nickname": (item.get("user") or {}).get("nickname") or item.get("author"),
+        "author_nickname": (item.get("user") or {}).get("nickname")
+        or item.get("author"),
     }
 
 
@@ -64,7 +67,9 @@ def _parse_sigi_state_comments(html: str) -> list[dict[str, Any]]:
         if not isinstance(item, dict):
             continue
         parent_id = item.get("reply_comment_id") or item.get("replyToCommentId")
-        comment = _coerce_comment(item, parent_comment_id=parent_id if isinstance(parent_id, str) else None)
+        comment = _coerce_comment(
+            item, parent_comment_id=parent_id if isinstance(parent_id, str) else None
+        )
         if comment["text"]:
             comment["comment_id"] = comment["comment_id"] or cid
             comments.append(comment)
@@ -99,12 +104,20 @@ def _parse_universal_data_comments(html: str) -> list[dict[str, Any]]:
     return comments
 
 
-def _extract_comments_from_video_page(post_url: str, headers: dict[str, str], max_comments: int) -> list[dict[str, Any]]:
+def _extract_comments_from_video_page(
+    post_url: str, headers: dict[str, str], max_comments: int
+) -> list[dict[str, Any]]:
     response = requests.get(post_url, headers=headers, timeout=20)
     if response.status_code != 200:
         return []
 
     html = response.text
+    lower_html = html.lower()
+    if "please wait..." in lower_html and "waf" in lower_html:
+        raise TikTokError(
+            "TikTok WAF challenge blocked the request. Provide TikTok web cookies (ttwid/msToken/sessionid) or use a residential proxy."
+        )
+
     comments = _parse_sigi_state_comments(html)
     if not comments:
         comments = _parse_universal_data_comments(html)
@@ -112,7 +125,11 @@ def _extract_comments_from_video_page(post_url: str, headers: dict[str, str], ma
     return comments[:max_comments]
 
 
-def scrape_tiktok_comments(post_url: str, max_comments: int = 200) -> list[dict[str, Any]]:
+def scrape_tiktok_comments(
+    post_url: str,
+    max_comments: int = 200,
+    cookie: str | None = None,
+) -> list[dict[str, Any]]:
     normalized_url = ensure_http_url(post_url)
     try:
         resolved_url = resolve_final_url(normalized_url)
@@ -141,23 +158,39 @@ def scrape_tiktok_comments(post_url: str, max_comments: int = 200) -> list[dict[
             "(KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36"
         ),
     }
+    if cookie and cookie.strip():
+        headers["cookie"] = cookie.strip()
 
     while len(comments) < max_comments:
         api_url = _build_api_url(video_id=video_id, cursor=cursor)
         response = requests.get(api_url, headers=headers, timeout=20)
         if response.status_code != 200:
-            raise TikTokError(f"TikTok API request failed (HTTP {response.status_code})")
+            raise TikTokError(
+                f"TikTok API request failed (HTTP {response.status_code})"
+            )
 
         try:
             payload = response.json()
         except json.JSONDecodeError:
             payload = {}
 
+        status_code = payload.get("status_code")
+        if status_code not in (None, 0):
+            if status_code == 5 and not headers.get("cookie"):
+                raise TikTokError(
+                    "TikTok denied unauthenticated comment access (status_code=5). Provide TikTok web cookies (ttwid/msToken/sessionid)."
+                )
+            raise TikTokError(
+                f"TikTok API blocked this request (status_code={status_code}, status_msg={payload.get('status_msg')!r})"
+            )
+
         chunk = payload.get("comments") or []
         for item in chunk:
             comments.append(_coerce_comment(item))
             for reply in item.get("reply_comment") or []:
-                comments.append(_coerce_comment(reply, parent_comment_id=item.get("cid")))
+                comments.append(
+                    _coerce_comment(reply, parent_comment_id=item.get("cid"))
+                )
             if len(comments) >= max_comments:
                 break
 

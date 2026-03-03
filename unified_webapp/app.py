@@ -65,9 +65,14 @@ def tiktok_comments():
         return _json_error("post_url is required")
 
     max_comments = int(data.get("max_comments", 200))
+    cookie = (data.get("cookie") or "").strip() or None
 
     try:
-        comments = scrape_tiktok_comments(post_url=post_url, max_comments=max_comments)
+        comments = scrape_tiktok_comments(
+            post_url=post_url,
+            max_comments=max_comments,
+            cookie=cookie,
+        )
         return jsonify({"ok": True, "count": len(comments), "comments": comments})
     except Exception as exc:
         return _json_error(f"TikTok scraping failed: {exc}", 500)
@@ -98,10 +103,16 @@ def facebook_comments():
         return _json_error("post_url is required")
 
     max_comments = int(data.get("max_comments", 200))
+    cookie = (data.get("cookie") or "").strip() or None
+    email = (data.get("email") or "").strip() or None
+    password = (data.get("password") or "").strip() or None
     try:
         comments = scrape_facebook_comments(
             post_url=post_url,
             max_comments=max_comments,
+            cookie=cookie,
+            email=email,
+            password=password,
         )
         return jsonify({"ok": True, "count": len(comments), "comments": comments})
     except Exception as exc:

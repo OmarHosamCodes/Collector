@@ -86,6 +86,13 @@
                                 value="200"
                             />
                         </label>
+                        <label>
+                            Cookie header (optional)
+                            <input
+                                name="cookie"
+                                placeholder="ttwid=...; msToken=...; sessionid=..."
+                            />
+                        </label>
                         <button type="submit">Run TikTok Scraper</button>
                     </form>
                     <pre id="tiktok-output" class="output"></pre>
@@ -137,6 +144,29 @@
                                 min="1"
                                 max="1000"
                                 value="200"
+                            />
+                        </label>
+                        <label>
+                            Cookie header (recommended)
+                            <input
+                                name="cookie"
+                                placeholder="c_user=...; xs=...; datr=..."
+                            />
+                        </label>
+                        <label>
+                            Email (optional)
+                            <input
+                                name="email"
+                                type="email"
+                                autocomplete="username"
+                            />
+                        </label>
+                        <label>
+                            Password (optional)
+                            <input
+                                name="password"
+                                type="password"
+                                autocomplete="current-password"
                             />
                         </label>
                         <button type="submit">Run Facebook Scraper</button>
