@@ -8,6 +8,7 @@ BASE_DIR = Path(__file__).resolve().parent
 from services.facebook_service import scrape_facebook_comments  # noqa: E402
 from services.instagram_service import scrape_instagram_comments  # noqa: E402
 from services.tiktok_service import scrape_tiktok_comments  # noqa: E402
+from services.url_utils import canonical_facebook_url  # noqa: E402
 from services.youtube_service import scrape_youtube_comments  # noqa: E402
 
 app = Flask(__name__, template_folder="templates", static_folder="static")
@@ -105,7 +106,16 @@ def facebook_comments():
     if not post_url:
         return _json_error("post_url is required")
 
-    max_comments = int(data.get("max_comments", 200))
+    try:
+        post_url = canonical_facebook_url(post_url)
+    except ValueError as exc:
+        return _json_error(str(exc))
+
+    try:
+        max_comments = int(data.get("max_comments", 200))
+    except (TypeError, ValueError):
+        return _json_error("max_comments must be an integer")
+
     cookie = (data.get("cookie") or "").strip() or None
     email = (data.get("email") or "").strip() or None
     password = (data.get("password") or "").strip() or None
@@ -118,6 +128,8 @@ def facebook_comments():
             password=password,
         )
         return jsonify({"ok": True, "count": len(comments), "comments": comments})
+    except ValueError as exc:
+        return _json_error(str(exc))
     except Exception as exc:
         return _json_error(f"Facebook scraping failed: {exc}", 500)
 

@@ -19,6 +19,16 @@ _YOUTUBE_HOSTS = {
     "youtu.be",
     "www.youtu.be",
 }
+_HOSTNAME_RE = re.compile(r"^[a-z0-9.-]+$")
+
+
+def _normalized_host(netloc: str) -> str:
+    host = (netloc or "").strip().lower()
+    if "@" in host:
+        host = host.rsplit("@", 1)[1]
+    if ":" in host:
+        host = host.split(":", 1)[0]
+    return host
 
 
 def ensure_http_url(raw_url: str) -> str:
@@ -133,4 +143,26 @@ def canonical_youtube_url(url: str) -> str | None:
 
 
 def canonical_facebook_url(url: str) -> str:
-    return ensure_http_url(url)
+    normalized = ensure_http_url(url)
+    parsed = urlparse(normalized)
+    host = _normalized_host(parsed.netloc)
+
+    if (
+        not normalized
+        or parsed.scheme not in {"http", "https"}
+        or not host
+        or " " in host
+        or _HOSTNAME_RE.fullmatch(host) is None
+    ):
+        raise ValueError(
+            "post_url must be a valid Facebook URL "
+            "(example: https://www.facebook.com/...)"
+        )
+
+    if host != "facebook.com" and not host.endswith(".facebook.com"):
+        raise ValueError(
+            "post_url must point to facebook.com "
+            "(example: https://www.facebook.com/...)"
+        )
+
+    return normalized
