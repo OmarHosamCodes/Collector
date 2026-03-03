@@ -60,6 +60,13 @@
                                 autocomplete="current-password"
                             />
                         </label>
+                        <label>
+                            Cookie header (optional)
+                            <input
+                                name="cookie"
+                                placeholder="sessionid=...; csrftoken=...; ds_user_id=...; mid=..."
+                            />
+                        </label>
                         <button type="submit">Run Instagram Scraper</button>
                     </form>
                     <pre id="instagram-output" class="output"></pre>
@@ -117,6 +124,13 @@
                                 min="10"
                                 max="3000"
                                 value="300"
+                            />
+                        </label>
+                        <label>
+                            Cookie header (optional)
+                            <input
+                                name="cookie"
+                                placeholder="SID=...; HSID=...; SAPISID=..."
                             />
                         </label>
                         <button type="submit">Run YouTube Scraper</button>

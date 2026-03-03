@@ -49,6 +49,7 @@ instagramForm.addEventListener(
       rps: Number(formData.get("rps") || 4),
       username: formData.get("username") || null,
       password: formData.get("password") || null,
+      cookie: formData.get("cookie") || null,
     };
 
     try {
@@ -103,6 +104,7 @@ youtubeForm.addEventListener(
     const payload = {
       video_url: formData.get("video_url"),
       max_comments: Number(formData.get("max_comments") || 300),
+      cookie: formData.get("cookie") || null,
     };
 
     try {

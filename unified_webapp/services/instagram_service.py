@@ -3,11 +3,11 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+import time
+import uuid
 from datetime import datetime
 from math import ceil
 from pathlib import Path
-import time
-import uuid
 from typing import Any
 
 import requests
@@ -63,10 +63,12 @@ def _generate_uuid(return_hex: bool = False, seed: str | None = None) -> str:
 
 
 def _generate_device_id(seed: str | None = None) -> str:
-    return f"android-{_generate_uuid(True, (seed or "")[:16])}"
+    return f"android-{_generate_uuid(True, (seed or '')[:16])}"
 
 
-def _generate_adid(seed: str | None = None, username: str | None = None, dsuser: str | None = None) -> str:
+def _generate_adid(
+    seed: str | None = None, username: str | None = None, dsuser: str | None = None
+) -> str:
     modified_seed = seed or dsuser or username or _generate_uuid()
     sha2 = hashlib.sha256()
     sha2.update(modified_seed.encode("utf-8"))
@@ -100,13 +102,19 @@ def _sign_params(params: dict[str, Any]) -> dict[str, str]:
     }
 
 
-def _get_cookie_value(cookie_jar: requests.cookies.RequestsCookieJar, key: str, domain: str = "instagram.com") -> str | None:
+def _get_cookie_value(
+    cookie_jar: requests.cookies.RequestsCookieJar,
+    key: str,
+    domain: str = "instagram.com",
+) -> str | None:
     now = int(time.time())
     eternity = now + 100 * 365 * 24 * 60 * 60
     for cookie in sorted(cookie_jar, key=lambda c: c.expires or eternity, reverse=True):
         if cookie.expires and cookie.expires < now:
             continue
-        cookie_domain = cookie.domain[1:] if cookie.domain.startswith(".") else cookie.domain
+        cookie_domain = (
+            cookie.domain[1:] if cookie.domain.startswith(".") else cookie.domain
+        )
         if not domain.endswith(cookie_domain):
             continue
         if cookie.name.lower() == key.lower():
@@ -126,7 +134,9 @@ def _read_cookie_json(state_dir: Path) -> dict[str, Any] | None:
     return json.loads(file_path.read_text(encoding="utf-8"))
 
 
-def _write_cookie_json(state_dir: Path, sessionid: str, csrftoken: str, mid: str, ds_user_id: str) -> None:
+def _write_cookie_json(
+    state_dir: Path, sessionid: str, csrftoken: str, mid: str, ds_user_id: str
+) -> None:
     now = int(time.time())
     payload = {
         "iat": now,
@@ -171,7 +181,9 @@ def _login_instagram(username: str, password: str) -> tuple[str, str, str, str]:
 
     csrftoken = _get_cookie_value(session.cookies, "csrftoken")
     if not csrftoken:
-        raise InstagramError("Could not obtain csrftoken from Instagram pre-login response")
+        raise InstagramError(
+            "Could not obtain csrftoken from Instagram pre-login response"
+        )
 
     device_id = _generate_device_id()
     login_params = {
@@ -204,7 +216,9 @@ def _login_instagram(username: str, password: str) -> tuple[str, str, str, str]:
     if payload.get("two_factor_required"):
         raise InstagramError("Two-factor auth is required; unsupported in this flow")
     if payload.get("challenge_required"):
-        raise InstagramError("Instagram challenge required; complete it in-app and retry")
+        raise InstagramError(
+            "Instagram challenge required; complete it in-app and retry"
+        )
     if not payload.get("logged_in_user", {}).get("pk"):
         raise InstagramError(f"Instagram login unsuccessful: {payload}")
 
@@ -226,7 +240,10 @@ def _request_graphql_page(
 ) -> dict[str, Any]:
     response = session.get(
         "https://www.instagram.com/graphql/query/",
-        params={"query_hash": query_hash, "variables": json.dumps(variables, separators=(",", ":"))},
+        params={
+            "query_hash": query_hash,
+            "variables": json.dumps(variables, separators=(",", ":")),
+        },
         timeout=20,
         allow_redirects=False,
     )
@@ -237,7 +254,9 @@ def _request_graphql_page(
         raise InstagramError("Instagram returned unauthorized (401)")
     if response.status_code != 200:
         text = response.text[:240]
-        raise InstagramError(f"Instagram request failed (HTTP {response.status_code}): {text}")
+        raise InstagramError(
+            f"Instagram request failed (HTTP {response.status_code}): {text}"
+        )
 
     try:
         return response.json()
@@ -245,12 +264,18 @@ def _request_graphql_page(
         raise InstagramError("Instagram returned invalid JSON") from exc
 
 
-def _parse_comment_payload(payload: dict[str, Any]) -> tuple[list[dict[str, Any]], bool, str | None, int]:
+def _parse_comment_payload(
+    payload: dict[str, Any],
+) -> tuple[list[dict[str, Any]], bool, str | None, int]:
     media = payload.get("data", {}).get("shortcode_media")
     if not media:
-        raise InstagramError("Unexpected Instagram response shape: missing shortcode_media")
+        raise InstagramError(
+            "Unexpected Instagram response shape: missing shortcode_media"
+        )
 
-    edge_info = media.get("edge_media_to_parent_comment") or media.get("edge_media_to_comment")
+    edge_info = media.get("edge_media_to_parent_comment") or media.get(
+        "edge_media_to_comment"
+    )
     if not edge_info:
         raise InstagramError("Instagram response missing comment edge info")
 
@@ -265,7 +290,10 @@ def _parse_comment_payload(payload: dict[str, Any]) -> tuple[list[dict[str, Any]
                 "username": (node.get("owner") or {}).get("username"),
                 "text": node.get("text"),
                 "created_at": node.get("created_at"),
-                "created_at_iso": datetime.utcfromtimestamp(node["created_at"]).isoformat() + "Z"
+                "created_at_iso": datetime.utcfromtimestamp(
+                    node["created_at"]
+                ).isoformat()
+                + "Z"
                 if isinstance(node.get("created_at"), int)
                 else None,
             }
@@ -275,10 +303,17 @@ def _parse_comment_payload(payload: dict[str, Any]) -> tuple[list[dict[str, Any]
     if not isinstance(total_count, int):
         total_count = len(comments)
 
-    return comments, bool(page_info.get("has_next_page")), page_info.get("end_cursor"), total_count
+    return (
+        comments,
+        bool(page_info.get("has_next_page")),
+        page_info.get("end_cursor"),
+        total_count,
+    )
 
 
-def _export_comments(comments: list[dict[str, Any]], export_dir: Path) -> dict[str, str]:
+def _export_comments(
+    comments: list[dict[str, Any]], export_dir: Path
+) -> dict[str, str]:
     export_dir.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     json_path = export_dir / f"instagram_comments_{stamp}.json"
@@ -297,7 +332,10 @@ def _export_comments(comments: list[dict[str, Any]], export_dir: Path) -> dict[s
         encoding="utf-8",
     )
     txt_path.write_text(
-        "\n".join(f"{(item.get('username') or 'unknown')}: {item.get('text') or ''}" for item in comments),
+        "\n".join(
+            f"{(item.get('username') or 'unknown')}: {item.get('text') or ''}"
+            for item in comments
+        ),
         encoding="utf-8",
     )
 
@@ -338,24 +376,34 @@ def scrape_instagram_comments(
     export_dir: Path,
     username: str | None = None,
     password: str | None = None,
+    cookie: str | None = None,
     rps: float = 4.0,
     max_pages: int | None = None,
 ) -> dict[str, Any]:
     shortcode = _extract_shortcode(reel_url)
     if not shortcode:
-        raise InstagramError("Invalid Instagram URL. Expected /reel/<shortcode> or /p/<shortcode>")
+        raise InstagramError(
+            "Invalid Instagram URL. Expected /reel/<shortcode> or /p/<shortcode>"
+        )
 
     rps = max(0.2, float(rps))
     max_pages = max_pages if (isinstance(max_pages, int) and max_pages > 0) else None
 
-    sessionid, csrftoken, mid, ds_user_id = _get_session_cookies(state_dir, username, password)
-    cookie_str = _cookies_string(sessionid, csrftoken, mid, ds_user_id)
+    if cookie and cookie.strip():
+        cookie_str = cookie.strip()
+    else:
+        sessionid, csrftoken, mid, ds_user_id = _get_session_cookies(
+            state_dir, username, password
+        )
+        cookie_str = _cookies_string(sessionid, csrftoken, mid, ds_user_id)
 
     session = requests.Session()
     session.headers.update(_build_headers(shortcode=shortcode, cookies_str=cookie_str))
 
     variables = {"shortcode": shortcode, "first": COMMENTS_PER_PAGE}
-    payload = _request_graphql_page(session, query_hash=PARENT_QUERY_HASH, variables=variables)
+    payload = _request_graphql_page(
+        session, query_hash=PARENT_QUERY_HASH, variables=variables
+    )
 
     comments, has_next, cursor, total_count = _parse_comment_payload(payload)
     pages_fetched = 1
@@ -373,19 +421,29 @@ def scrape_instagram_comments(
         }
 
         try:
-            payload = _request_graphql_page(session, query_hash=PARENT_QUERY_HASH, variables=variables)
+            payload = _request_graphql_page(
+                session, query_hash=PARENT_QUERY_HASH, variables=variables
+            )
         except InstagramError:
             # Retry once with fresh login if credentials were provided.
-            if not username or not password:
+            if cookie or not username or not password:
                 raise
-            sessionid, csrftoken, mid, ds_user_id = _login_instagram(username=username, password=password)
+            sessionid, csrftoken, mid, ds_user_id = _login_instagram(
+                username=username, password=password
+            )
             _write_cookie_json(state_dir, sessionid, csrftoken, mid, ds_user_id)
             session.headers.update(
-                _build_headers(shortcode, _cookies_string(sessionid, csrftoken, mid, ds_user_id))
+                _build_headers(
+                    shortcode, _cookies_string(sessionid, csrftoken, mid, ds_user_id)
+                )
             )
-            payload = _request_graphql_page(session, query_hash=PARENT_QUERY_HASH, variables=variables)
+            payload = _request_graphql_page(
+                session, query_hash=PARENT_QUERY_HASH, variables=variables
+            )
 
-        page_comments, has_next, cursor, fresh_total_count = _parse_comment_payload(payload)
+        page_comments, has_next, cursor, fresh_total_count = _parse_comment_payload(
+            payload
+        )
         comments.extend(page_comments)
         total_count = max(total_count, fresh_total_count, len(comments))
         target_pages = max(target_pages, ceil(max(total_count, 1) / COMMENTS_PER_PAGE))

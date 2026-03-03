@@ -18,7 +18,9 @@ def _parent_comment_id(cid: Any) -> str | None:
 
 
 def scrape_youtube_comments(
-    video_url: str, max_comments: int = 300
+    video_url: str,
+    max_comments: int = 300,
+    cookie: str | None = None,
 ) -> list[dict[str, Any]]:
     max_comments = max(1, int(max_comments))
     normalized_url = canonical_youtube_url(video_url)
@@ -26,6 +28,8 @@ def scrape_youtube_comments(
         raise YoutubeScrapeError("Invalid YouTube URL")
 
     downloader = YoutubeCommentDownloader()
+    if cookie and cookie.strip():
+        downloader.session.headers["Cookie"] = cookie.strip()
     iterator = downloader.get_comments_from_url(normalized_url, sort_by=SORT_BY_POPULAR)
 
     comments: list[dict[str, Any]] = []

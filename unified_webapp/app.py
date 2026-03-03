@@ -37,6 +37,7 @@ def instagram_comments():
 
     username = (data.get("username") or "").strip() or None
     password = (data.get("password") or "").strip() or None
+    cookie = (data.get("cookie") or "").strip() or None
     rps = float(data.get("rps", 4.0))
     max_pages = data.get("max_pages")
     if max_pages is not None:
@@ -47,6 +48,7 @@ def instagram_comments():
             reel_url=reel_url,
             username=username,
             password=password,
+            cookie=cookie,
             rps=rps,
             max_pages=max_pages,
             state_dir=BASE_DIR / "state",
@@ -86,9 +88,10 @@ def youtube_comments():
         return _json_error("video_url is required")
 
     max_comments = int(data.get("max_comments", 300))
+    cookie = (data.get("cookie") or "").strip() or None
     try:
         comments = scrape_youtube_comments(
-            video_url=video_url, max_comments=max_comments
+            video_url=video_url, max_comments=max_comments, cookie=cookie
         )
         return jsonify({"ok": True, "count": len(comments), "comments": comments})
     except Exception as exc:
