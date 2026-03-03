@@ -41,3 +41,39 @@ Then open `http://127.0.0.1:8000`.
 ## Security
 
 Captured cookies and headers are sensitive secrets. Do not commit real session values.
+
+## Railway Deployment
+
+This repository is configured for Railway using Docker (`Dockerfile` + `railway.toml`).
+
+### 1. Push to GitHub
+
+Push this repo to a GitHub branch connected to Railway.
+
+### 2. Create Railway service
+
+1. In Railway, click `New Project` -> `Deploy from GitHub repo`.
+2. Select this repository.
+3. Railway will auto-detect `railway.toml` and build with `Dockerfile`.
+
+### 3. Set runtime variables (optional)
+
+- `PORT` is injected by Railway automatically.
+- Optional tuning:
+  - `GUNICORN_WORKERS` (default `2`)
+  - `GUNICORN_THREADS` (default `4`)
+  - `GUNICORN_TIMEOUT` (default `120`)
+
+### 4. Persistent storage (recommended)
+
+The app writes runtime files to:
+
+- `/app/unified_webapp/state`
+- `/app/unified_webapp/exports`
+
+If you want those files to survive restarts/redeploys, attach a Railway Volume and mount it to `/app/unified_webapp`.
+
+### 5. Verify deployment
+
+- Health endpoint: `https://<your-domain>/api/health`
+- UI: `https://<your-domain>/`

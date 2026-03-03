@@ -19,6 +19,20 @@ python app.py
 
 Open `http://127.0.0.1:8000`.
 
+## Production Run (Gunicorn)
+
+```bash
+cd unified_webapp
+gunicorn --bind 0.0.0.0:8080 app:app
+```
+
+## Railway
+
+Railway deployment is configured at repo root:
+
+- `Dockerfile` (Playwright-compatible Python runtime + Gunicorn)
+- `railway.toml` (Docker build + `/api/health` healthcheck)
+
 ## UI Routes
 
 - `/` scraper command deck

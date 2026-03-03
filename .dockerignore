@@ -1,0 +1,13 @@
+.git
+.gitignore
+__pycache__/
+*.py[cod]
+*.log
+.venv/
+venv/
+env/
+unified_webapp/.venv/
+unified_webapp/state/
+unified_webapp/exports/
+chrome_headers_extension/
+output.md
