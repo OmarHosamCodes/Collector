@@ -1,17 +1,18 @@
 from __future__ import annotations
 
-from datetime import datetime
 import hashlib
 import hmac
 import json
+from datetime import datetime
 from math import ceil
 from pathlib import Path
-import re
 import time
 import uuid
 from typing import Any
 
 import requests
+
+from .url_utils import extract_instagram_shortcode
 
 PARENT_QUERY_HASH = "97b41c52301f77ce508f55e66d17620e"
 COMMENTS_PER_PAGE = 50
@@ -31,8 +32,7 @@ class InstagramError(RuntimeError):
 
 
 def _extract_shortcode(url: str) -> str | None:
-    match = re.search(r"instagram\.com/(?:reel|p)/([^/?#]+)/?", url)
-    return match.group(1) if match else None
+    return extract_instagram_shortcode(url)
 
 
 def _cookies_string(sessionid: str, csrftoken: str, mid: str, dsuserid: str) -> str:

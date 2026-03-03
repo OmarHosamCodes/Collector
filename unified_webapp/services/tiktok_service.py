@@ -1,29 +1,17 @@
 from __future__ import annotations
 
+import json
 import re
 import time
 from typing import Any
-from urllib.parse import urlparse
 
 import requests
+
+from .url_utils import ensure_http_url, extract_tiktok_video_id, resolve_final_url
 
 
 class TikTokError(RuntimeError):
     pass
-
-
-def _extract_video_id(post_url: str) -> str:
-    parsed = urlparse(post_url)
-    match = re.search(r"/video/(\d+)", parsed.path)
-    if match:
-        return match.group(1)
-
-    # Some copied URLs keep ID as the final path segment.
-    last_segment = parsed.path.rstrip("/").split("/")[-1]
-    if last_segment.isdigit():
-        return last_segment
-
-    raise TikTokError("Could not extract TikTok video ID from URL")
 
 
 def _build_api_url(video_id: str, cursor: int) -> str:
@@ -49,8 +37,92 @@ def _extract_text(comment_payload: dict[str, Any]) -> str:
     return text.strip() if isinstance(text, str) else ""
 
 
+def _coerce_comment(item: dict[str, Any], parent_comment_id: str | None = None) -> dict[str, Any]:
+    return {
+        "text": _extract_text(item),
+        "comment_id": item.get("cid") or item.get("id"),
+        "parent_comment_id": parent_comment_id,
+        "is_reply": parent_comment_id is not None,
+        "create_time": item.get("create_time"),
+        "author_nickname": (item.get("user") or {}).get("nickname") or item.get("author"),
+    }
+
+
+def _parse_sigi_state_comments(html: str) -> list[dict[str, Any]]:
+    match = re.search(r'<script id="SIGI_STATE"[^>]*>(.*?)</script>', html, re.DOTALL)
+    if not match:
+        return []
+
+    try:
+        payload = json.loads(match.group(1))
+    except json.JSONDecodeError:
+        return []
+
+    comments = []
+    comment_module = payload.get("CommentModule") or {}
+    for cid, item in comment_module.items():
+        if not isinstance(item, dict):
+            continue
+        parent_id = item.get("reply_comment_id") or item.get("replyToCommentId")
+        comment = _coerce_comment(item, parent_comment_id=parent_id if isinstance(parent_id, str) else None)
+        if comment["text"]:
+            comment["comment_id"] = comment["comment_id"] or cid
+            comments.append(comment)
+    return comments
+
+
+def _parse_universal_data_comments(html: str) -> list[dict[str, Any]]:
+    match = re.search(
+        r'<script id="__UNIVERSAL_DATA_FOR_REHYDRATION__"[^>]*>(.*?)</script>',
+        html,
+        re.DOTALL,
+    )
+    if not match:
+        return []
+
+    try:
+        payload = json.loads(match.group(1))
+    except json.JSONDecodeError:
+        return []
+
+    comments = []
+    default_scope = payload.get("__DEFAULT_SCOPE__") or {}
+    for value in default_scope.values():
+        if not isinstance(value, dict):
+            continue
+        comment_bucket = value.get("comment") or {}
+        for item in comment_bucket.get("comments") or []:
+            if isinstance(item, dict):
+                comment = _coerce_comment(item)
+                if comment["text"]:
+                    comments.append(comment)
+    return comments
+
+
+def _extract_comments_from_video_page(post_url: str, headers: dict[str, str], max_comments: int) -> list[dict[str, Any]]:
+    response = requests.get(post_url, headers=headers, timeout=20)
+    if response.status_code != 200:
+        return []
+
+    html = response.text
+    comments = _parse_sigi_state_comments(html)
+    if not comments:
+        comments = _parse_universal_data_comments(html)
+
+    return comments[:max_comments]
+
+
 def scrape_tiktok_comments(post_url: str, max_comments: int = 200) -> list[dict[str, Any]]:
-    video_id = _extract_video_id(post_url)
+    normalized_url = ensure_http_url(post_url)
+    try:
+        resolved_url = resolve_final_url(normalized_url)
+    except requests.RequestException:
+        resolved_url = normalized_url
+
+    video_id = extract_tiktok_video_id(resolved_url)
+    if not video_id:
+        raise TikTokError("Could not extract TikTok video ID from URL")
+
     cursor = 0
     comments: list[dict[str, Any]] = []
     max_comments = max(1, int(max_comments))
@@ -60,7 +132,7 @@ def scrape_tiktok_comments(post_url: str, max_comments: int = 200) -> list[dict[
         "accept-language": "en-US,en;q=0.9",
         "cache-control": "no-cache",
         "pragma": "no-cache",
-        "referer": post_url,
+        "referer": resolved_url,
         "sec-fetch-dest": "empty",
         "sec-fetch-mode": "cors",
         "sec-fetch-site": "same-origin",
@@ -76,23 +148,21 @@ def scrape_tiktok_comments(post_url: str, max_comments: int = 200) -> list[dict[
         if response.status_code != 200:
             raise TikTokError(f"TikTok API request failed (HTTP {response.status_code})")
 
-        payload = response.json()
-        chunk = payload.get("comments") or []
-        if not chunk:
-            break
+        try:
+            payload = response.json()
+        except json.JSONDecodeError:
+            payload = {}
 
+        chunk = payload.get("comments") or []
         for item in chunk:
-            text = _extract_text(item)
-            comments.append(
-                {
-                    "text": text,
-                    "comment_id": item.get("cid"),
-                    "create_time": item.get("create_time"),
-                    "author_nickname": (item.get("user") or {}).get("nickname"),
-                }
-            )
+            comments.append(_coerce_comment(item))
+            for reply in item.get("reply_comment") or []:
+                comments.append(_coerce_comment(reply, parent_comment_id=item.get("cid")))
             if len(comments) >= max_comments:
                 break
+
+        if len(comments) >= max_comments:
+            break
 
         has_more = payload.get("has_more")
         if has_more != 1:
@@ -101,9 +171,17 @@ def scrape_tiktok_comments(post_url: str, max_comments: int = 200) -> list[dict[
         cursor += 20
         time.sleep(0.4)
 
-    if not comments:
-        raise TikTokError(
-            "No comments returned. TikTok frequently blocks unsigned requests; try another URL or run again later."
-        )
+    if comments:
+        return comments[:max_comments]
 
-    return comments
+    fallback_comments = _extract_comments_from_video_page(
+        post_url=resolved_url,
+        headers=headers,
+        max_comments=max_comments,
+    )
+    if fallback_comments:
+        return fallback_comments
+
+    raise TikTokError(
+        "No comments returned. TikTok may be blocking unauthenticated API access for this URL."
+    )

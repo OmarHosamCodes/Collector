@@ -5,6 +5,7 @@ from pathlib import Path
 from flask import Flask, jsonify, render_template, request
 
 BASE_DIR = Path(__file__).resolve().parent
+from services.facebook_service import scrape_facebook_comments  # noqa: E402
 from services.instagram_service import scrape_instagram_comments  # noqa: E402
 from services.tiktok_service import scrape_tiktok_comments  # noqa: E402
 from services.youtube_service import scrape_youtube_comments  # noqa: E402
@@ -87,6 +88,24 @@ def youtube_comments():
         return jsonify({"ok": True, "count": len(comments), "comments": comments})
     except Exception as exc:
         return _json_error(f"YouTube scraping failed: {exc}", 500)
+
+
+@app.post("/api/facebook/comments")
+def facebook_comments():
+    data = request.get_json(silent=True) or {}
+    post_url = (data.get("post_url") or "").strip()
+    if not post_url:
+        return _json_error("post_url is required")
+
+    max_comments = int(data.get("max_comments", 200))
+    try:
+        comments = scrape_facebook_comments(
+            post_url=post_url,
+            max_comments=max_comments,
+        )
+        return jsonify({"ok": True, "count": len(comments), "comments": comments})
+    except Exception as exc:
+        return _json_error(f"Facebook scraping failed: {exc}", 500)
 
 
 if __name__ == "__main__":

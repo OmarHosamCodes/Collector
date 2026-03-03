@@ -5,6 +5,7 @@ Single web app that merges:
 - Instagram reel comment scraping
 - TikTok video comment scraping
 - YouTube video comment scraping
+- Facebook post comment scraping
 
 ## Run
 

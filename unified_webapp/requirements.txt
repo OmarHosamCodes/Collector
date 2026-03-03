@@ -1,3 +1,5 @@
 Flask>=3.1.0,<4
 requests>=2.32.0
 youtube-comment-downloader>=0.1.76
+facebook-scraper>=0.2.59
+lxml_html_clean>=0.4.2

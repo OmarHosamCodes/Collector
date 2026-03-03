@@ -117,3 +117,28 @@ youtubeForm.addEventListener(
     }
   }),
 );
+
+const facebookForm = document.getElementById("facebook-form");
+const facebookOutput = document.getElementById("facebook-output");
+facebookForm.addEventListener(
+  "submit",
+  withLoading(facebookForm, async () => {
+    const formData = new FormData(facebookForm);
+    const payload = {
+      post_url: formData.get("post_url"),
+      max_comments: Number(formData.get("max_comments") || 200),
+    };
+
+    try {
+      setOutput(facebookOutput, "Running Facebook scraper...");
+      const data = await postJSON("/api/facebook/comments", payload);
+      const summary = {
+        total_comments: data.count,
+        comments_preview: (data.comments || []).slice(0, 30),
+      };
+      setOutput(facebookOutput, summary);
+    } catch (error) {
+      setOutput(facebookOutput, error.message, true);
+    }
+  }),
+);

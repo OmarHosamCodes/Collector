@@ -21,8 +21,8 @@
                 <p class="eyebrow">Comments Only</p>
                 <h1>Comment Scraper</h1>
                 <p>
-                    One interface for Instagram, TikTok, and YouTube comment
-                    scraping.
+                    One interface for Instagram, TikTok, YouTube, and Facebook
+                    comment scraping.
                 </p>
             </header>
 
@@ -116,6 +116,32 @@
                     </form>
 
                     <pre id="youtube-output" class="output"></pre>
+                </article>
+
+                <article class="card">
+                    <h2>Facebook Comments</h2>
+                    <form id="facebook-form" class="tool-form compact">
+                        <label>
+                            Post URL
+                            <input
+                                name="post_url"
+                                placeholder="https://www.facebook.com/..."
+                                required
+                            />
+                        </label>
+                        <label>
+                            Max comments
+                            <input
+                                name="max_comments"
+                                type="number"
+                                min="1"
+                                max="1000"
+                                value="200"
+                            />
+                        </label>
+                        <button type="submit">Run Facebook Scraper</button>
+                    </form>
+                    <pre id="facebook-output" class="output"></pre>
                 </article>
             </section>
         </main>
