@@ -7,36 +7,46 @@
     <link rel="stylesheet" href="popup.css" />
   </head>
   <body>
-    <main>
-      <header>
-        <h1>Header Grabber</h1>
-        <button id="refresh">Refresh</button>
+    <main class="shell">
+      <header class="hero">
+        <p class="eyebrow">Collector Extension</p>
+        <h1>Header Capture Console</h1>
       </header>
 
-      <section id="cards"></section>
+      <section class="toolbar" aria-label="Actions">
+        <button id="refresh">Refresh</button>
+        <button id="copy-all">Copy all JSON</button>
+        <button id="clear-all" class="danger">Clear all</button>
+      </section>
 
-      <footer>
-        <button id="copy-all">Copy All JSON</button>
-        <button id="clear-all" class="danger">Clear</button>
-      </footer>
+      <section id="cards" class="cards"></section>
     </main>
 
     <template id="card-template">
       <article class="card">
-        <h2></h2>
+        <header class="card-head">
+          <h2></h2>
+          <span class="state">Idle</span>
+        </header>
         <p class="meta">No capture yet</p>
 
-        <label>Cookie</label>
-        <textarea class="cookie" readonly></textarea>
-        <div class="actions">
-          <button class="copy-cookie">Copy Cookie</button>
+        <div class="field-group">
+          <label>Cookie</label>
+          <textarea class="cookie" readonly></textarea>
+          <div class="actions">
+            <button class="copy-cookie">Copy cookie</button>
+          </div>
         </div>
 
-        <label>Headers JSON</label>
-        <textarea class="headers" readonly></textarea>
-        <div class="actions">
-          <button class="copy-headers">Copy Headers</button>
+        <div class="field-group">
+          <label>Headers JSON</label>
+          <textarea class="headers" readonly></textarea>
+          <div class="actions">
+            <button class="copy-headers">Copy headers</button>
+          </div>
         </div>
+
+        <a class="source-link" target="_blank" rel="noreferrer" hidden>Open source URL</a>
       </article>
     </template>
 

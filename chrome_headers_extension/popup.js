@@ -7,9 +7,13 @@ function titleCase(value) {
 function fmtMeta(entry) {
   if (!entry) return "No capture yet";
 
-  const time = entry.capturedAt ? new Date(entry.capturedAt).toLocaleString() : "unknown time";
+  const time = entry.capturedAt
+    ? new Date(entry.capturedAt).toLocaleString()
+    : "unknown time";
   const url = entry.url || "unknown URL";
-  return `Captured: ${time}\nURL: ${url}`;
+  const agent = entry.userAgent || "unknown agent";
+
+  return `Captured: ${time}\nURL: ${url}\nUser-Agent: ${agent}`;
 }
 
 async function getCaptures() {
@@ -36,15 +40,28 @@ async function copyText(text) {
   }
 }
 
+function wireCopyButton(button, textSupplier, fallbackLabel) {
+  button.addEventListener("click", async () => {
+    await copyText(textSupplier());
+    const previous = button.textContent;
+    button.textContent = "Copied";
+    setTimeout(() => {
+      button.textContent = previous || fallbackLabel;
+    }, 850);
+  });
+}
+
 function createCard(platform, entry) {
   const template = document.getElementById("card-template");
   const node = template.content.firstElementChild.cloneNode(true);
 
   node.querySelector("h2").textContent = titleCase(platform);
   node.querySelector(".meta").textContent = fmtMeta(entry);
+  node.querySelector(".state").textContent = entry ? "Captured" : "Idle";
 
   const cookieField = node.querySelector(".cookie");
   const headersField = node.querySelector(".headers");
+  const sourceLink = node.querySelector(".source-link");
 
   const cookie = entry?.cookie || "";
   const headers = entry?.headers || {};
@@ -52,10 +69,19 @@ function createCard(platform, entry) {
   cookieField.value = cookie;
   headersField.value = JSON.stringify(headers, null, 2);
 
-  node.querySelector(".copy-cookie").addEventListener("click", () => copyText(cookie));
-  node.querySelector(".copy-headers").addEventListener("click", () =>
-    copyText(JSON.stringify(headers, null, 2)),
-  );
+  const copyCookie = node.querySelector(".copy-cookie");
+  const copyHeaders = node.querySelector(".copy-headers");
+
+  copyCookie.disabled = !cookie;
+  copyHeaders.disabled = Object.keys(headers).length === 0;
+
+  wireCopyButton(copyCookie, () => cookie, "Copy cookie");
+  wireCopyButton(copyHeaders, () => JSON.stringify(headers, null, 2), "Copy headers");
+
+  if (entry?.url) {
+    sourceLink.href = entry.url;
+    sourceLink.hidden = false;
+  }
 
   return node;
 }

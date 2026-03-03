@@ -21,130 +21,162 @@ function setOutput(el, value, isError = false) {
   el.textContent = typeof value === "string" ? value : pretty(value);
 }
 
-function withLoading(form, task) {
-  return async (event) => {
-    event.preventDefault();
-    const button = form.querySelector("button[type='submit']");
-    const initialText = button.textContent;
-
-    button.disabled = true;
-    button.textContent = "Working...";
-    try {
-      await task();
-    } finally {
-      button.disabled = false;
-      button.textContent = initialText;
-    }
-  };
+function setStatus(el, message) {
+  if (!el) return;
+  el.textContent = message;
 }
 
-const instagramForm = document.getElementById("instagram-form");
-const instagramOutput = document.getElementById("instagram-output");
-instagramForm.addEventListener(
-  "submit",
-  withLoading(instagramForm, async () => {
-    const formData = new FormData(instagramForm);
-    const payload = {
+function toNumber(value, fallback) {
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : fallback;
+}
+
+const FORM_CONFIG = [
+  {
+    formId: "instagram-form",
+    outputId: "instagram-output",
+    statusId: "instagram-status",
+    endpoint: "/api/instagram/comments",
+    startMessage: "Running Instagram scraper...",
+    buildPayload: (formData) => ({
       reel_url: formData.get("reel_url"),
-      rps: Number(formData.get("rps") || 4),
+      rps: toNumber(formData.get("rps"), 4),
       username: formData.get("username") || null,
       password: formData.get("password") || null,
       cookie: formData.get("cookie") || null,
-    };
-
-    try {
-      setOutput(instagramOutput, "Running Instagram scraper...");
-      const data = await postJSON("/api/instagram/comments", payload);
-      const summary = {
-        shortcode: data.shortcode,
-        fetched_comments: data.count,
-        pages_fetched: data.pages_fetched,
-        exports: data.exports,
-        comments_preview: (data.comments || []).slice(0, 20),
-      };
-      setOutput(instagramOutput, summary);
-    } catch (error) {
-      setOutput(instagramOutput, error.message, true);
-    }
-  }),
-);
-
-const tiktokForm = document.getElementById("tiktok-form");
-const tiktokOutput = document.getElementById("tiktok-output");
-tiktokForm.addEventListener(
-  "submit",
-  withLoading(tiktokForm, async () => {
-    const formData = new FormData(tiktokForm);
-    const payload = {
+    }),
+    buildSummary: (data) => ({
+      shortcode: data.shortcode,
+      fetched_comments: data.count,
+      pages_fetched: data.pages_fetched,
+      exports: data.exports,
+      comments_preview: (data.comments || []).slice(0, 20),
+    }),
+  },
+  {
+    formId: "tiktok-form",
+    outputId: "tiktok-output",
+    statusId: "tiktok-status",
+    endpoint: "/api/tiktok/comments",
+    startMessage: "Running TikTok scraper...",
+    buildPayload: (formData) => ({
       post_url: formData.get("post_url"),
-      max_comments: Number(formData.get("max_comments") || 200),
+      max_comments: toNumber(formData.get("max_comments"), 200),
       cookie: formData.get("cookie") || null,
-    };
-
-    try {
-      setOutput(tiktokOutput, "Running TikTok scraper...");
-      const data = await postJSON("/api/tiktok/comments", payload);
-      const summary = {
-        total_comments: data.count,
-        comments_preview: (data.comments || []).slice(0, 30),
-      };
-      setOutput(tiktokOutput, summary);
-    } catch (error) {
-      setOutput(tiktokOutput, error.message, true);
-    }
-  }),
-);
-
-const youtubeOutput = document.getElementById("youtube-output");
-const youtubeForm = document.getElementById("youtube-form");
-youtubeForm.addEventListener(
-  "submit",
-  withLoading(youtubeForm, async () => {
-    const formData = new FormData(youtubeForm);
-    const payload = {
+    }),
+    buildSummary: (data) => ({
+      total_comments: data.count,
+      comments_preview: (data.comments || []).slice(0, 30),
+    }),
+  },
+  {
+    formId: "youtube-form",
+    outputId: "youtube-output",
+    statusId: "youtube-status",
+    endpoint: "/api/youtube/comments",
+    startMessage: "Running YouTube scraper...",
+    buildPayload: (formData) => ({
       video_url: formData.get("video_url"),
-      max_comments: Number(formData.get("max_comments") || 300),
+      max_comments: toNumber(formData.get("max_comments"), 300),
       cookie: formData.get("cookie") || null,
-    };
-
-    try {
-      setOutput(youtubeOutput, "Running YouTube scraper...");
-      const data = await postJSON("/api/youtube/comments", payload);
-      const summary = {
-        total_comments: data.count,
-        comments_preview: (data.comments || []).slice(0, 30),
-      };
-      setOutput(youtubeOutput, summary);
-    } catch (error) {
-      setOutput(youtubeOutput, error.message, true);
-    }
-  }),
-);
-
-const facebookForm = document.getElementById("facebook-form");
-const facebookOutput = document.getElementById("facebook-output");
-facebookForm.addEventListener(
-  "submit",
-  withLoading(facebookForm, async () => {
-    const formData = new FormData(facebookForm);
-    const payload = {
+    }),
+    buildSummary: (data) => ({
+      total_comments: data.count,
+      comments_preview: (data.comments || []).slice(0, 30),
+    }),
+  },
+  {
+    formId: "facebook-form",
+    outputId: "facebook-output",
+    statusId: "facebook-status",
+    endpoint: "/api/facebook/comments",
+    startMessage: "Running Facebook scraper...",
+    buildPayload: (formData) => ({
       post_url: formData.get("post_url"),
-      max_comments: Number(formData.get("max_comments") || 200),
+      max_comments: toNumber(formData.get("max_comments"), 200),
       cookie: formData.get("cookie") || null,
       email: formData.get("email") || null,
       password: formData.get("password") || null,
-    };
+    }),
+    buildSummary: (data) => ({
+      total_comments: data.count,
+      comments_preview: (data.comments || []).slice(0, 30),
+    }),
+  },
+];
 
-    try {
-      setOutput(facebookOutput, "Running Facebook scraper...");
-      const data = await postJSON("/api/facebook/comments", payload);
-      const summary = {
-        total_comments: data.count,
-        comments_preview: (data.comments || []).slice(0, 30),
-      };
-      setOutput(facebookOutput, summary);
-    } catch (error) {
-      setOutput(facebookOutput, error.message, true);
+function bindForm(config) {
+  const form = document.getElementById(config.formId);
+  const output = document.getElementById(config.outputId);
+  const status = document.getElementById(config.statusId);
+  if (!form || !output) return;
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const button = form.querySelector("button[type='submit']");
+    const initialText = button?.textContent || "Run";
+
+    if (button) {
+      button.disabled = true;
+      button.textContent = "Working...";
     }
-  }),
-);
+
+    const startedAt = performance.now();
+    try {
+      const payload = config.buildPayload(new FormData(form));
+      setStatus(status, "Request queued");
+      setOutput(output, config.startMessage);
+      const data = await postJSON(config.endpoint, payload);
+      setOutput(output, config.buildSummary(data));
+
+      const elapsed = ((performance.now() - startedAt) / 1000).toFixed(2);
+      setStatus(status, `Done in ${elapsed}s`);
+    } catch (error) {
+      setOutput(output, error.message, true);
+      setStatus(status, `Failed at ${new Date().toLocaleTimeString()}`);
+    } finally {
+      if (button) {
+        button.disabled = false;
+        button.textContent = initialText;
+      }
+    }
+  });
+}
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text || "");
+  } catch {
+    const area = document.createElement("textarea");
+    area.value = text || "";
+    document.body.appendChild(area);
+    area.select();
+    document.execCommand("copy");
+    area.remove();
+  }
+}
+
+function bindCopyButtons() {
+  const copyButtons = document.querySelectorAll(".copy-output");
+  for (const button of copyButtons) {
+    button.addEventListener("click", async () => {
+      const targetId = button.dataset.target;
+      if (!targetId) return;
+      const output = document.getElementById(targetId);
+      if (!output) return;
+
+      await copyText(output.textContent || "");
+      const original = button.textContent;
+      button.textContent = "Copied";
+      setTimeout(() => {
+        button.textContent = original;
+      }, 900);
+    });
+  }
+}
+
+for (const config of FORM_CONFIG) {
+  bindForm(config);
+}
+
+bindCopyButtons();

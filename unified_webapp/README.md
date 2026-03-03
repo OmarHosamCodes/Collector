@@ -1,13 +1,13 @@
-# Collector Unified Web App
+# Unified Web App
 
-Single web app that merges:
+Flask-based UI and API for scraping comments from:
 
-- Instagram reel comment scraping
-- TikTok video comment scraping
-- YouTube video comment scraping
-- Facebook post comment scraping
+- Instagram Reels
+- TikTok videos
+- YouTube videos
+- Facebook posts
 
-## Run
+## Run Locally
 
 ```bash
 cd unified_webapp
@@ -19,9 +19,28 @@ python app.py
 
 Open `http://127.0.0.1:8000`.
 
-## Notes
+## API Endpoints
 
-- Instagram scraping stores a session cookie in `state/instagram_cookie.json`.
-- All platform endpoints support optional direct `cookie` header auth input.
-- Instagram and TikTok endpoints may fail intermittently because these platforms frequently change anti-bot protections.
-- A Chrome extension is available at `../chrome_headers_extension` to capture platform headers/cookies for Instagram, TikTok, YouTube, and Facebook.
+- `GET /api/health`
+- `POST /api/instagram/comments`
+- `POST /api/tiktok/comments`
+- `POST /api/youtube/comments`
+- `POST /api/facebook/comments`
+
+## Auth Inputs
+
+Each scraper accepts optional authentication input:
+
+- `cookie` header string
+- Platform-specific credentials where supported (Instagram/Facebook)
+
+The recommended workflow is to capture browser cookies/headers with the extension in `../chrome_headers_extension`.
+
+## Runtime Data
+
+The app may create local runtime folders:
+
+- `state/` (cookie/session state)
+- `exports/` (saved output)
+
+These paths are git-ignored.

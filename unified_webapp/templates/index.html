@@ -1,195 +1,222 @@
 <!doctype html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Collector Unified Web App</title>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-        <link
-            href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap"
-            rel="stylesheet"
-        />
-        <link rel="stylesheet" href="/static/styles.css" />
-    </head>
-    <body>
-        <div class="bg-shape shape-a"></div>
-        <div class="bg-shape shape-b"></div>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Collector Command Deck</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <div class="atmosphere" aria-hidden="true"></div>
+    <div class="noise" aria-hidden="true"></div>
 
-        <main class="page">
-            <header class="hero">
-                <p class="eyebrow">Comments Only</p>
-                <h1>Comment Scraper</h1>
-                <p>
-                    One interface for Instagram, TikTok, YouTube, and Facebook
-                    comment scraping.
-                </p>
-            </header>
+    <main class="layout">
+      <section class="intro panel reveal" style="--delay: 40ms">
+        <p class="eyebrow">Collector Suite</p>
+        <h1>Comment Command Deck</h1>
+        <p class="lede">
+          Run Instagram, TikTok, YouTube, and Facebook comment extraction from
+          one interface. Each run returns raw payload previews for inspection.
+        </p>
 
-            <section class="grid">
-                <article class="card">
-                    <h2>Instagram Reel Comments</h2>
-                    <form id="instagram-form" class="tool-form">
-                        <label>
-                            Reel URL
-                            <input
-                                name="reel_url"
-                                placeholder="https://www.instagram.com/reel/..."
-                                required
-                            />
-                        </label>
-                        <label>
-                            Requests per second
-                            <input
-                                name="rps"
-                                type="number"
-                                step="0.1"
-                                min="0.2"
-                                value="4"
-                            />
-                        </label>
-                        <label>
-                            Username (optional)
-                            <input name="username" autocomplete="username" />
-                        </label>
-                        <label>
-                            Password (optional)
-                            <input
-                                name="password"
-                                type="password"
-                                autocomplete="current-password"
-                            />
-                        </label>
-                        <label>
-                            Cookie header (optional)
-                            <input
-                                name="cookie"
-                                placeholder="sessionid=...; csrftoken=...; ds_user_id=...; mid=..."
-                            />
-                        </label>
-                        <button type="submit">Run Instagram Scraper</button>
-                    </form>
-                    <pre id="instagram-output" class="output"></pre>
-                </article>
+        <dl class="meta-grid" aria-label="System notes">
+          <div>
+            <dt>Mode</dt>
+            <dd>Direct API control</dd>
+          </div>
+          <div>
+            <dt>Output</dt>
+            <dd>JSON preview + export paths</dd>
+          </div>
+          <div>
+            <dt>Auth</dt>
+            <dd>Cookie or credential input</dd>
+          </div>
+          <div>
+            <dt>Tip</dt>
+            <dd>Use extension capture for best reliability</dd>
+          </div>
+        </dl>
 
-                <article class="card">
-                    <h2>TikTok Comments</h2>
-                    <form id="tiktok-form" class="tool-form">
-                        <label>
-                            TikTok Video URL
-                            <input
-                                name="post_url"
-                                placeholder="https://www.tiktok.com/@user/video/..."
-                                required
-                            />
-                        </label>
-                        <label>
-                            Max comments
-                            <input
-                                name="max_comments"
-                                type="number"
-                                min="1"
-                                max="1000"
-                                value="200"
-                            />
-                        </label>
-                        <label>
-                            Cookie header (optional)
-                            <input
-                                name="cookie"
-                                placeholder="ttwid=...; msToken=...; sessionid=..."
-                            />
-                        </label>
-                        <button type="submit">Run TikTok Scraper</button>
-                    </form>
-                    <pre id="tiktok-output" class="output"></pre>
-                </article>
+        <ol class="steps">
+          <li>Paste a post/video URL.</li>
+          <li>Provide cookie or account credentials if needed.</li>
+          <li>Run scraper and copy output preview.</li>
+        </ol>
+      </section>
 
-                <article class="card">
-                    <h2>YouTube Comments</h2>
-                    <form id="youtube-form" class="tool-form compact">
-                        <label>
-                            Video URL
-                            <input
-                                name="video_url"
-                                placeholder="https://www.youtube.com/watch?v=..."
-                                required
-                            />
-                        </label>
-                        <label>
-                            Max comments
-                            <input
-                                name="max_comments"
-                                type="number"
-                                min="10"
-                                max="3000"
-                                value="300"
-                            />
-                        </label>
-                        <label>
-                            Cookie header (optional)
-                            <input
-                                name="cookie"
-                                placeholder="SID=...; HSID=...; SAPISID=..."
-                            />
-                        </label>
-                        <button type="submit">Run YouTube Scraper</button>
-                    </form>
+      <section class="tools">
+        <article class="panel tool-card reveal" style="--delay: 100ms">
+          <header class="card-head instagram">
+            <p class="chip">Instagram</p>
+            <h2>Reel Comments</h2>
+          </header>
 
-                    <pre id="youtube-output" class="output"></pre>
-                </article>
+          <form id="instagram-form" class="tool-form">
+            <label>
+              Reel URL
+              <input
+                name="reel_url"
+                placeholder="https://www.instagram.com/reel/..."
+                required
+              />
+            </label>
+            <label>
+              Requests per second
+              <input name="rps" type="number" step="0.1" min="0.2" value="4" />
+            </label>
+            <label>
+              Username (optional)
+              <input name="username" autocomplete="username" />
+            </label>
+            <label>
+              Password (optional)
+              <input
+                name="password"
+                type="password"
+                autocomplete="current-password"
+              />
+            </label>
+            <label>
+              Cookie header (optional)
+              <input
+                name="cookie"
+                placeholder="sessionid=...; csrftoken=...; ds_user_id=..."
+              />
+            </label>
+            <button type="submit">Run Instagram</button>
+          </form>
 
-                <article class="card">
-                    <h2>Facebook Comments</h2>
-                    <form id="facebook-form" class="tool-form compact">
-                        <label>
-                            Post URL
-                            <input
-                                name="post_url"
-                                placeholder="https://www.facebook.com/..."
-                                required
-                            />
-                        </label>
-                        <label>
-                            Max comments
-                            <input
-                                name="max_comments"
-                                type="number"
-                                min="1"
-                                max="1000"
-                                value="200"
-                            />
-                        </label>
-                        <label>
-                            Cookie header (recommended)
-                            <input
-                                name="cookie"
-                                placeholder="c_user=...; xs=...; datr=..."
-                            />
-                        </label>
-                        <label>
-                            Email (optional)
-                            <input
-                                name="email"
-                                type="email"
-                                autocomplete="username"
-                            />
-                        </label>
-                        <label>
-                            Password (optional)
-                            <input
-                                name="password"
-                                type="password"
-                                autocomplete="current-password"
-                            />
-                        </label>
-                        <button type="submit">Run Facebook Scraper</button>
-                    </form>
-                    <pre id="facebook-output" class="output"></pre>
-                </article>
-            </section>
-        </main>
+          <div class="result-head">
+            <p class="status" id="instagram-status">Idle</p>
+            <button type="button" class="ghost copy-output" data-target="instagram-output">
+              Copy output
+            </button>
+          </div>
+          <pre id="instagram-output" class="output"></pre>
+        </article>
 
-        <script src="/static/app.js"></script>
-    </body>
+        <article class="panel tool-card reveal" style="--delay: 140ms">
+          <header class="card-head tiktok">
+            <p class="chip">TikTok</p>
+            <h2>Video Comments</h2>
+          </header>
+
+          <form id="tiktok-form" class="tool-form">
+            <label>
+              TikTok Video URL
+              <input
+                name="post_url"
+                placeholder="https://www.tiktok.com/@user/video/..."
+                required
+              />
+            </label>
+            <label>
+              Max comments
+              <input name="max_comments" type="number" min="1" max="1000" value="200" />
+            </label>
+            <label>
+              Cookie header (optional)
+              <input name="cookie" placeholder="ttwid=...; msToken=...; sessionid=..." />
+            </label>
+            <button type="submit">Run TikTok</button>
+          </form>
+
+          <div class="result-head">
+            <p class="status" id="tiktok-status">Idle</p>
+            <button type="button" class="ghost copy-output" data-target="tiktok-output">
+              Copy output
+            </button>
+          </div>
+          <pre id="tiktok-output" class="output"></pre>
+        </article>
+
+        <article class="panel tool-card reveal" style="--delay: 180ms">
+          <header class="card-head youtube">
+            <p class="chip">YouTube</p>
+            <h2>Video Comments</h2>
+          </header>
+
+          <form id="youtube-form" class="tool-form">
+            <label>
+              Video URL
+              <input
+                name="video_url"
+                placeholder="https://www.youtube.com/watch?v=..."
+                required
+              />
+            </label>
+            <label>
+              Max comments
+              <input name="max_comments" type="number" min="10" max="3000" value="300" />
+            </label>
+            <label>
+              Cookie header (optional)
+              <input name="cookie" placeholder="SID=...; HSID=...; SAPISID=..." />
+            </label>
+            <button type="submit">Run YouTube</button>
+          </form>
+
+          <div class="result-head">
+            <p class="status" id="youtube-status">Idle</p>
+            <button type="button" class="ghost copy-output" data-target="youtube-output">
+              Copy output
+            </button>
+          </div>
+          <pre id="youtube-output" class="output"></pre>
+        </article>
+
+        <article class="panel tool-card reveal" style="--delay: 220ms">
+          <header class="card-head facebook">
+            <p class="chip">Facebook</p>
+            <h2>Post Comments</h2>
+          </header>
+
+          <form id="facebook-form" class="tool-form">
+            <label>
+              Post URL
+              <input name="post_url" placeholder="https://www.facebook.com/..." required />
+            </label>
+            <label>
+              Max comments
+              <input name="max_comments" type="number" min="1" max="1000" value="200" />
+            </label>
+            <label>
+              Cookie header (recommended)
+              <input name="cookie" placeholder="c_user=...; xs=...; datr=..." />
+            </label>
+            <label>
+              Email (optional)
+              <input name="email" type="email" autocomplete="username" />
+            </label>
+            <label>
+              Password (optional)
+              <input
+                name="password"
+                type="password"
+                autocomplete="current-password"
+              />
+            </label>
+            <button type="submit">Run Facebook</button>
+          </form>
+
+          <div class="result-head">
+            <p class="status" id="facebook-status">Idle</p>
+            <button type="button" class="ghost copy-output" data-target="facebook-output">
+              Copy output
+            </button>
+          </div>
+          <pre id="facebook-output" class="output"></pre>
+        </article>
+      </section>
+    </main>
+
+    <script src="/static/app.js"></script>
+  </body>
 </html>

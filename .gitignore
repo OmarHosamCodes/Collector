@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+
+# Virtual environments
+.venv/
+venv/
+env/
+*/.venv/
+
+# Flask/runtime output
+*.log
+unified_webapp/state/
+unified_webapp/exports/
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
